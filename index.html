@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://*.supabase.co wss://*.supabase.co;">
+    <title>YORU DISTRICT | Advanced Techwear</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;700&family=Space+Grotesk:wght@300;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Space Grotesk"', 'sans-serif'],
+                        mono: ['"Roboto Mono"', 'monospace'],
+                    },
+                    colors: {
+                        darkbase: '#030303',
+                        neon: '#b026ff',
+                        cyan: '#00f3ff',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Estilos Personalizados -->
+    <link rel="stylesheet" href="src/css/style.css">
+</head>
+
+<body>
+
+    <!-- Capa 3D Background -->
+    <div id="webgl-container"></div>
+
+    <!-- Capa de Interfaz de Usuario -->
+    <div id="ui-layer">
+
+        <!-- Navegación Glassmorphism Responsiva -->
+        <header class="fixed top-0 w-full glass-panel z-50 border-b border-gray-800/80">
+            <div class="max-w-[1440px] mx-auto px-4 md:px-6 h-16 md:h-20 flex items-center justify-between gap-2">
+                <!-- Logo -->
+                <div class="text-lg sm:text-2xl font-bold tracking-tighter cursor-pointer flex items-center shrink-0"
+                    data-route="view-home">
+                    YORU <span class="text-cyan font-mono text-[11px] sm:text-sm tracking-normal ml-1.5 sm:ml-2">DISTRICT</span>
+                </div>
+
+                <!-- Navegación Desktop -->
+                <nav class="hidden md:flex gap-6 lg:gap-8 font-mono text-sm text-gray-400">
+                    <a href="#" data-route="view-home" class="hover:text-white transition-colors">INICIO</a>
+                    <a href="#" data-route="view-catalog" class="hover:text-white transition-colors">CATÁLOGO</a>
+                    <a href="#" data-route="view-lookbook" class="hover:text-white transition-colors">LOOKBOOK</a>
+                    <a href="#" data-route="view-contact" class="hover:text-white transition-colors">CONTACTO</a>
+                </nav>
+
+                <!-- Controles + Botón Hamburguesa -->
+                <div class="flex items-center gap-2 sm:gap-3 font-mono text-xs sm:text-sm">
+                    <input type="text" id="global-search" placeholder="BUSCAR..." maxlength="60"
+                        class="terminal-input w-28 lg:w-36 hidden md:block text-xs" autocomplete="off">
+
+                    <button id="auth-trigger"
+                        class="hover:text-cyan transition-colors text-[10px] sm:text-xs border border-gray-800 px-2 sm:px-3 py-1.5 sm:py-2 bg-black/50 truncate max-w-[95px] sm:max-w-none">
+                        [ CUENTA ]
+                    </button>
+
+                    <button id="admin-nav-btn" data-route="view-admin"
+                        class="hidden text-neon hover:text-cyan transition-colors text-[10px] sm:text-xs border border-neon/40 px-2 sm:px-3 py-1.5 sm:py-2 bg-neon/10">
+                        ADMIN
+                    </button>
+
+                    <button id="cart-trigger"
+                        class="flex items-center gap-1.5 sm:gap-2 bg-white text-black px-2.5 sm:px-4 py-1.5 sm:py-2 font-bold hover:bg-cyan hover:text-black transition-colors text-xs sm:text-sm">
+                        <span class="hidden xs:inline">CART</span>
+                        <span class="xs:hidden">BAG</span>
+                        <span id="cart-badge" class="bg-black text-white px-1.5 sm:px-2 rounded-full text-[11px]">0</span>
+                    </button>
+
+                    <!-- Botón Menú Hamburguesa (Solo Móvil < md) -->
+                    <button id="mobile-menu-toggle" aria-label="Abrir menú de navegación" aria-expanded="false"
+                        class="md:hidden flex items-center justify-center w-9 h-9 border border-gray-700 bg-black/60 text-white hover:border-cyan hover:text-cyan transition-colors">
+                        <span id="mobile-menu-icon" class="text-lg leading-none">☰</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel Desplegable Móvil (Hamburger Drawer) -->
+            <div id="mobile-menu-drawer"
+                class="hidden md:hidden border-t border-gray-800 bg-black/95 backdrop-blur-xl px-4 py-5 space-y-5 shadow-[0_20px_40px_rgba(0,0,0,0.9)]">
+                <!-- Buscador Móvil -->
+                <div class="relative">
+                    <input type="text" id="mobile-search" placeholder="BUSCAR ARTEFACTO / SKU..." maxlength="60"
+                        class="terminal-input text-xs py-2 px-3 border border-gray-800 bg-black/70" autocomplete="off">
+                </div>
+
+                <!-- Enlaces SPA Táctiles -->
+                <nav class="flex flex-col space-y-2 font-mono text-sm">
+                    <a href="#" data-route="view-home"
+                        class="mobile-nav-link flex justify-between items-center py-3 px-3 border border-gray-800/80 bg-gray-900/30 text-gray-200 hover:border-cyan hover:text-cyan transition-colors">
+                        <span>01 // INICIO</span>
+                        <span class="text-cyan text-xs">-></span>
+                    </a>
+                    <a href="#" data-route="view-catalog"
+                        class="mobile-nav-link flex justify-between items-center py-3 px-3 border border-gray-800/80 bg-gray-900/30 text-gray-200 hover:border-cyan hover:text-cyan transition-colors">
+                        <span>02 // CATÁLOGO</span>
+                        <span class="text-cyan text-xs">-></span>
+                    </a>
+                    <a href="#" data-route="view-lookbook"
+                        class="mobile-nav-link flex justify-between items-center py-3 px-3 border border-gray-800/80 bg-gray-900/30 text-gray-200 hover:border-cyan hover:text-cyan transition-colors">
+                        <span>03 // LOOKBOOK</span>
+                        <span class="text-cyan text-xs">-></span>
+                    </a>
+                    <a href="#" data-route="view-contact"
+                        class="mobile-nav-link flex justify-between items-center py-3 px-3 border border-gray-800/80 bg-gray-900/30 text-gray-200 hover:border-cyan hover:text-cyan transition-colors">
+                        <span>04 // CONTACTO</span>
+                        <span class="text-cyan text-xs">-></span>
+                    </a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- CONTENEDOR SPA (VISTAS) -->
+        <div id="app-mount">
+
+            <!-- VISTA 1: HOME -->
+            <div id="view-home">
+                <main class="relative pt-24 md:pt-32 pb-16 md:pb-20 min-h-screen flex items-center">
+                    <div class="max-w-[1440px] mx-auto px-4 md:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center w-full">
+                        <div class="lg:col-span-6 flex flex-col justify-center">
+                            <div class="font-mono text-cyan mb-3 md:mb-4 tracking-widest text-xs sm:text-sm border-l-2 border-cyan pl-3 md:pl-4">
+                                TÓKIO // WORLDWIDE // SINCE 2026
+                            </div>
+                            <h1 class="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-bold leading-[0.88] tracking-tighter">
+                                NIGHT<br>
+                                <span class="text-transparent bg-clip-text bg-gradient-to-r from-gray-100 to-gray-600">PROWL</span>
+                            </h1>
+                            <p
+                                class="font-mono text-xs sm:text-sm text-gray-400 max-w-md mt-5 md:mt-6 leading-relaxed bg-black/40 p-3.5 sm:p-4 border-l border-gray-800 backdrop-blur-sm">
+                                Diseño utilitario para el entorno metropolitano. Materiales adaptativos, siluetas
+                                experimentales y funcionalidad extrema. <span class="text-white">El estilo no
+                                    duerme.</span>
+                            </p>
+                            <div class="mt-6 md:mt-8 flex gap-4">
+                                <button data-route="view-catalog"
+                                    class="btn-tech w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 font-mono text-xs sm:text-sm uppercase tracking-widest">
+                                    Infiltrar Catálogo ->
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-6 relative mt-6 lg:mt-0 w-full max-w-lg mx-auto lg:ml-auto">
+                            <div class="absolute -inset-2 bg-gradient-to-tr from-cyan/20 to-neon/20 blur-xl rounded-lg">
+                            </div>
+                            <div class="relative glass-panel p-2 rounded-lg overflow-hidden group">
+                                <div class="absolute top-0 left-0 w-6 h-6 sm:w-8 sm:h-8 border-t-2 border-l-2 border-cyan z-20"></div>
+                                <div class="absolute bottom-0 right-0 w-6 h-6 sm:w-8 sm:h-8 border-b-2 border-r-2 border-neon z-20">
+                                </div>
+
+                                <img src="public/assets/Hero.jpg"
+                                    alt="Yoru District Techwear Model"
+                                    class="w-full h-auto object-cover transition-transform duration-700 ease-out group-hover:scale-105">
+
+                                <div
+                                    class="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 font-mono text-[9px] sm:text-[10px] text-cyan bg-black/85 px-2.5 py-1.5 sm:px-3 sm:py-2 backdrop-blur-md border border-gray-800">
+                                    COORD: 35.6762° N, 139.6503° E <br>
+                                    STATUS: ACTIVE
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+
+                <!-- Marquee -->
+                <div
+                    class="w-full overflow-hidden border-y border-gray-800 bg-black/60 backdrop-blur-md py-3 relative shadow-[0_0_15px_rgba(0,0,0,0.5)]">
+                    <div class="flex animate-marquee font-mono text-[11px] sm:text-xs text-gray-500 tracking-[0.2em] uppercase w-max">
+                        <span class="mx-6 sm:mx-8">/// PROTOCOLO DE VENTA ACTIVADO ///</span>
+                        <span class="mx-6 sm:mx-8 text-white">NUEVO DROP PRIMAVERA 2026</span>
+                        <span class="mx-6 sm:mx-8">/// PRECIOS EN USD ($) ///</span>
+                        <span class="mx-6 sm:mx-8 text-cyan">SISTEMA ONLINE</span>
+                        <span class="mx-6 sm:mx-8">/// PROTOCOLO DE VENTA ACTIVADO ///</span>
+                        <span class="mx-6 sm:mx-8 text-white">NUEVO DROP PRIMAVERA 2026</span>
+                        <span class="mx-6 sm:mx-8">/// PRECIOS EN USD ($) ///</span>
+                        <span class="mx-6 sm:mx-8 text-cyan">SISTEMA ONLINE</span>
+                    </div>
+                </div>
+
+                <!-- CATEGORÍAS (Imágenes locales en public/assets/) -->
+                <section class="max-w-[1440px] mx-auto px-4 md:px-6 py-16 md:py-24 border-b border-gray-900">
+                    <h2 class="text-3xl sm:text-4xl lg:text-6xl font-bold uppercase tracking-tighter mb-6 md:mb-8">
+                        CLASIFICACIÓN <span class="text-cyan">TÁCTICA</span>
+                    </h2>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
+                        <div data-filter-category="Outerwear"
+                            class="glass-panel group relative h-40 sm:h-48 overflow-hidden cursor-pointer border border-gray-800 hover:border-cyan transition-colors">
+                            <img src="public/assets/Categoria_Outwear.webp" alt="Categoría Outerwear"
+                                class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                            <div
+                                class="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 font-mono text-white text-xs sm:text-sm bg-black/85 px-2 py-1 uppercase border border-gray-800">
+                                Outerwear -></div>
+                        </div>
+                        <div data-filter-category="T-Shirts"
+                            class="glass-panel group relative h-40 sm:h-48 overflow-hidden cursor-pointer border border-gray-800 hover:border-cyan transition-colors">
+                            <img src="public/assets/Categoria_TShirt.webp" alt="Categoría T-Shirts"
+                                class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                            <div
+                                class="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 font-mono text-white text-xs sm:text-sm bg-black/85 px-2 py-1 uppercase border border-gray-800">
+                                T-Shirts -></div>
+                        </div>
+                        <div data-filter-category="Pants"
+                            class="glass-panel group relative h-40 sm:h-48 overflow-hidden cursor-pointer border border-gray-800 hover:border-cyan transition-colors">
+                            <img src="public/assets/Categoria_Pants.webp" alt="Categoría Pants"
+                                class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                            <div
+                                class="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 font-mono text-white text-xs sm:text-sm bg-black/85 px-2 py-1 uppercase border border-gray-800">
+                                Pants -></div>
+                        </div>
+                        <div data-filter-category="Footwear"
+                            class="glass-panel group relative h-40 sm:h-48 overflow-hidden cursor-pointer border border-gray-800 hover:border-cyan transition-colors">
+                            <img src="public/assets/Categoria_FootWear.webp" alt="Categoría Footwear"
+                                class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                            <div
+                                class="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 font-mono text-white text-xs sm:text-sm bg-black/85 px-2 py-1 uppercase border border-gray-800">
+                                Footwear -></div>
+                        </div>
+                        <div data-filter-category="Accessories"
+                            class="glass-panel group relative h-40 sm:h-48 overflow-hidden cursor-pointer col-span-2 md:col-span-1 border border-gray-800 hover:border-cyan transition-colors">
+                            <img src="public/assets/Categoria_Gear-Accs.webp" alt="Categoría Gear y Accesorios"
+                                class="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                            <div
+                                class="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 font-mono text-white text-xs sm:text-sm bg-black/85 px-2 py-1 uppercase border border-gray-800">
+                                Gear/Accs -></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- NUEVO DROP -->
+                <section class="max-w-[1440px] mx-auto px-4 md:px-6 py-16 md:py-24">
+                    <div
+                        class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 md:mb-12 gap-4 border-b border-gray-800 pb-6">
+                        <div>
+                            <h2 class="text-4xl sm:text-5xl lg:text-7xl font-bold uppercase tracking-tighter">
+                                NUEVO <span
+                                    class="text-transparent bg-clip-text bg-gradient-to-r from-gray-100 to-gray-600">DROP</span>
+                            </h2>
+                            <p class="font-mono text-xs sm:text-sm text-gray-400 mt-2">[ SEC.01 ] Nuevas siluetas. Más libertad.
+                            </p>
+                        </div>
+                        <button data-route="view-catalog"
+                            class="font-mono text-xs border border-gray-700 px-4 py-2.5 hover:border-cyan hover:text-cyan transition-colors group flex items-center gap-2 bg-black/50">
+                            VER COLECCIÓN COMPLETA <span
+                                class="group-hover:translate-x-1 transition-transform">-></span>
+                        </button>
+                    </div>
+
+                    <div id="drop-zone-grid"
+                        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6 auto-rows-[390px] sm:auto-rows-[420px] lg:auto-rows-[450px]">
+                        <!-- Renderizado por JS -->
+                    </div>
+                </section>
+
+                <!-- BEST SELLERS -->
+                <section class="max-w-[1440px] mx-auto px-4 md:px-6 py-8 md:py-12 mb-16 md:mb-24">
+                    <div
+                        class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 md:mb-12 gap-4 border-b border-gray-800 pb-6">
+                        <div>
+                            <h2 class="text-3xl sm:text-4xl lg:text-6xl font-bold uppercase tracking-tighter">
+                                TOP <span class="text-neon">TIER</span>
+                            </h2>
+                            <p class="font-mono text-xs sm:text-sm text-gray-400 mt-2">[ STATUS ] Verificado por la red.</p>
+                        </div>
+                    </div>
+                    <div id="bestsellers-grid"
+                        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6 auto-rows-[390px] sm:auto-rows-[420px] lg:auto-rows-[450px]">
+                        <!-- Renderizado por JS -->
+                    </div>
+                </section>
+            </div>
+
+            <!-- VISTA 2: CATÁLOGO COMPLETO -->
+            <div id="view-catalog" class="hidden max-w-[1440px] mx-auto px-4 md:px-6 pt-24 md:pt-32 pb-20 min-h-screen">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 md:mb-8">
+                    <div>
+                        <div class="font-mono text-[10px] sm:text-xs text-cyan tracking-[0.25em] uppercase mb-2">
+                            [ SEC.02 // INVENTORY_MATRIX ]
+                        </div>
+                        <h2 class="text-4xl sm:text-5xl lg:text-7xl font-bold uppercase tracking-tighter">
+                            CATÁLOGO <span class="text-cyan">GLOBAL</span>
+                        </h2>
+                    </div>
+
+                    <!-- Telemetría de Resultados en Vivo -->
+                    <div class="font-mono text-xs text-gray-400 bg-black/60 border border-gray-800 px-3.5 py-2 backdrop-blur-md self-start md:self-auto">
+                        STATUS: <span id="catalog-filter-label" class="text-white">ALL</span> //
+                        ARTEFACTOS: <span id="catalog-count-telemetry" class="text-cyan font-bold">00</span>
+                    </div>
+                </div>
+
+                <!-- Tactical Facet HUD (Barra de Filtros) -->
+                <div role="toolbar" aria-label="Filtrar catálogo por categoría"
+                    class="glass-panel p-2.5 sm:p-3 mb-8 md:mb-10 rounded-md border border-gray-800/90">
+                    <div class="facet-strip flex items-center gap-2 sm:gap-2.5">
+                        <button type="button" data-catalog-filter="" aria-pressed="true" class="facet-chip is-active">
+                            <span class="facet-led"></span>
+                            <span>ALL // TODO</span>
+                        </button>
+                        <button type="button" data-catalog-filter="Outerwear" aria-pressed="false" class="facet-chip">
+                            <span class="facet-led"></span>
+                            <span>OUTERWEAR</span>
+                        </button>
+                        <button type="button" data-catalog-filter="T-Shirts" aria-pressed="false" class="facet-chip">
+                            <span class="facet-led"></span>
+                            <span>T-SHIRTS</span>
+                        </button>
+                        <button type="button" data-catalog-filter="Pants" aria-pressed="false" class="facet-chip">
+                            <span class="facet-led"></span>
+                            <span>PANTS</span>
+                        </button>
+                        <button type="button" data-catalog-filter="Footwear" aria-pressed="false" class="facet-chip">
+                            <span class="facet-led"></span>
+                            <span>FOOTWEAR</span>
+                        </button>
+                        <button type="button" data-catalog-filter="Accessories" aria-pressed="false" class="facet-chip">
+                            <span class="facet-led"></span>
+                            <span>GEAR / ACCS</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grid de Productos -->
+                <div id="full-catalog-grid"
+                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6 auto-rows-[390px] sm:auto-rows-[420px] lg:auto-rows-[450px]">
+                    <!-- Renderizado por JS -->
+                </div>
+            </div>
+
+            <!-- VISTA 3: LOOKBOOK -->
+            <div id="view-lookbook" class="hidden max-w-[1440px] mx-auto px-4 md:px-6 pt-24 md:pt-32 pb-20 min-h-screen">
+                <div class="text-center mb-10 md:mb-16">
+                    <h2 class="text-4xl sm:text-5xl md:text-7xl font-bold uppercase tracking-tighter">
+                        <span class="text-white">NEO-TOKYO</span> <span
+                            class="text-neon drop-shadow-[0_0_15px_rgba(188,19,254,0.5)]">LOOKBOOK</span>
+                    </h2>
+                    <p class="font-mono text-[10px] text-gray-500 tracking-[0.25em] sm:tracking-[0.3em] mt-3 sm:mt-4 uppercase">
+                        Archivos Visuales // Individuos Reales.
+                    </p>
+                </div>
+
+                <div id="public-lookbook-grid"
+                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 auto-rows-[320px] sm:auto-rows-[380px] lg:auto-rows-[400px] gap-2 border border-gray-900/50 p-2 bg-black/20 backdrop-blur-sm">
+                    <!-- Inyectado por JS -->
+                </div>
+            </div>
+
+            <!-- VISTA 4: CONTACTO -->
+            <div id="view-contact" class="hidden max-w-[1000px] mx-auto px-4 md:px-6 pt-24 md:pt-32 pb-20 min-h-screen">
+                <div class="glass-panel p-6 sm:p-8 md:p-12 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-cyan/10 blur-3xl pointer-events-none"></div>
+                    <h2 class="text-3xl sm:text-4xl font-bold uppercase tracking-tighter mb-3 sm:mb-4">CANAL DE <span
+                            class="text-cyan">CONTACTO</span></h2>
+                    <p class="font-mono text-xs text-gray-400 mb-6 sm:mb-8">[ SECURE CHANNEL ] Envía tus coordenadas o consultas
+                        de envíos directamente al mainframe.</p>
+
+                    <form id="contact-form" class="space-y-5 sm:space-y-6 font-mono">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                            <div>
+                                <label
+                                    class="text-[10px] text-gray-500 uppercase tracking-widest mb-1 block">IDENTIFICADOR
+                                    / NOMBRE</label>
+                                <input type="text" id="contact-name" class="terminal-input" placeholder="Ej. Alex Vance"
+                                    maxlength="100" required autocomplete="off">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-gray-500 uppercase tracking-widest mb-1 block">CORREO
+                                    ELECTRÓNICO</label>
+                                <input type="email" id="contact-email" class="terminal-input"
+                                    placeholder="operativo@domain.com" maxlength="120" required autocomplete="off">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-gray-500 uppercase tracking-widest mb-1 block">MENSAJE /
+                                CONSULTA</label>
+                            <textarea id="contact-msg" class="terminal-input h-32 resize-none"
+                                placeholder="Escribe tu transmisión aquí..." maxlength="1000" required></textarea>
+                        </div>
+                        <button type="submit"
+                            class="btn-tech px-8 py-4 text-xs sm:text-sm uppercase tracking-widest w-full md:w-auto">
+                            TRANSMITIR MENSAJE ->
+                        </button>
+                        <div id="contact-status" class="text-xs text-cyan mt-2 hidden"></div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- VISTA 5: ADMIN PANEL (Restringido) -->
+            <div id="view-admin" class="hidden max-w-[1440px] mx-auto px-4 md:px-6 pt-24 md:pt-32 pb-20 min-h-screen">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6 md:mb-8 border-b border-gray-800 pb-4">
+                    <h2 class="text-2xl sm:text-4xl font-bold uppercase text-neon">SYS_ADMIN // <span class="text-white">TERMINAL</span></h2>
+                    <span id="admin-user-display"
+                        class="font-mono text-[11px] sm:text-xs text-cyan bg-black/50 px-3 py-1 border border-cyan/30 break-all"></span>
+                </div>
+
+                <!-- Pestañas -->
+                <div class="flex space-x-4 sm:space-x-6 border-b border-gray-800 mb-6 md:mb-8 pb-2 overflow-x-auto">
+                    <button id="tab-inventory"
+                        class="text-neon font-mono text-xs sm:text-sm uppercase tracking-widest transition-colors border-b-2 border-cyan-400 whitespace-nowrap pb-1">DB
+                        SYNC // INVENTARIO</button>
+                    <button id="tab-lookbook"
+                        class="text-gray-500 font-mono text-xs sm:text-sm uppercase tracking-widest hover:text-cyan-400 transition-colors border-b-2 border-transparent whitespace-nowrap pb-1">MEDIA
+                        // LOOKBOOK</button>
+                </div>
+
+                <!-- PANEL 1: INVENTARIO -->
+                <div id="admin-inventory-panel">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+                        <div class="glass-panel p-5 sm:p-6">
+                            <h3 class="font-mono text-cyan-400 text-xs sm:text-sm mb-4 border-b border-gray-800 pb-2">AÑADIR /
+                                EDITAR ARTEFACTO (DB SYNC)</h3>
+                            <form id="admin-form" class="space-y-4 font-mono">
+                                <input type="hidden" id="admin-id">
+                                <input type="text" id="admin-name" placeholder="NOMBRE (Ej. Shadow Box Hoodie)"
+                                    maxlength="120" class="terminal-input" required>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <input type="number" step="0.01" min="0.01" id="admin-price"
+                                        placeholder="PRECIO EN USD (Ej. 149.99)" class="terminal-input" required>
+                                    <input type="text" id="admin-sku" placeholder="SKU (Ej. YRU-04)"
+                                        maxlength="40" class="terminal-input" required>
+                                </div>
+                                <input type="text" id="admin-category"
+                                    placeholder="CATEGORÍA (Outerwear, T-Shirts, Pants...)" maxlength="50"
+                                    class="terminal-input" required>
+                                <input type="url" id="admin-img" placeholder="URL IMAGEN (.webp / HTTPS)"
+                                    class="terminal-input" required>
+                                <textarea id="admin-desc" placeholder="DESCRIPCIÓN DEL PRODUCTO..."
+                                    maxlength="1000" class="terminal-input resize-none h-24" required></textarea>
+
+                                <div class="flex items-center gap-2 mt-2 p-2.5 border border-gray-800 bg-black/50">
+                                    <input type="checkbox" id="admin-bestseller"
+                                        class="w-4 h-4 accent-cyan bg-transparent border-gray-700">
+                                    <label for="admin-bestseller"
+                                        class="font-mono text-xs text-cyan uppercase cursor-pointer">Marcar como Best
+                                        Seller (Top Tier)</label>
+                                </div>
+
+                                <div class="flex flex-col sm:flex-row gap-3 mt-4">
+                                    <button type="submit" id="admin-submit-btn"
+                                        class="btn-tech w-full py-3 text-xs sm:text-sm text-cyan border-cyan">EJECUTAR INYECCIÓN</button>
+                                    <button type="button" id="admin-cancel-btn"
+                                        class="btn-tech w-full sm:w-1/3 py-3 text-xs sm:text-sm text-gray-500 border-gray-700 hidden">CANCELAR</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="glass-panel p-5 sm:p-6">
+                            <h3 class="font-mono text-cyan-400 text-xs sm:text-sm mb-4 border-b border-gray-800 pb-2">INVENTARIO
+                                ACTIVO</h3>
+                            <div id="admin-inventory"
+                                class="space-y-3 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PANEL 2: LOOKBOOK -->
+                <div id="admin-lookbook-panel" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+                    <div class="glass-panel p-5 sm:p-6">
+                        <h3 class="font-mono text-cyan-400 text-xs sm:text-sm mb-4 border-b border-gray-800 pb-2">AÑADIR MEDIA
+                            (LOOKBOOK SYNC)</h3>
+                        <form id="lookbook-form" class="space-y-4 font-mono">
+                            <input type="url" id="lb-img" placeholder="URL IMAGEN (.webp / HTTPS DIRECTO)"
+                                class="terminal-input" required>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <select id="lb-span" class="terminal-input appearance-none bg-black">
+                                    <option value="1">STANDARD (1 COL)</option>
+                                    <option value="2">HERO (2 COLS)</option>
+                                </select>
+                                <input type="text" id="lb-caption" placeholder="CAPTION / NARRATIVA"
+                                    maxlength="200" class="terminal-input">
+                            </div>
+                            <div class="flex mt-4">
+                                <button type="submit" class="btn-tech w-full py-3 text-xs sm:text-sm text-cyan border-cyan">EJECUTAR
+                                    INYECCIÓN MEDIA</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="glass-panel p-5 sm:p-6">
+                        <h3 class="font-mono text-cyan-400 text-xs sm:text-sm mb-4 border-b border-gray-800 pb-2">ASSETS ACTIVOS
+                        </h3>
+                        <div id="admin-lookbook-list"
+                            class="space-y-3 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div> <!-- /app-mount -->
+
+        <!-- Cart Overlay & Panel -->
+        <div id="cart-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <aside id="cart-panel"
+            class="fixed top-0 right-0 w-full max-w-md h-full bg-black border-l border-gray-800 shadow-[0_0_30px_rgba(0,0,0,0.8)] flex flex-col">
+            <div
+                class="h-16 md:h-20 border-b border-gray-800 flex items-center justify-between px-4 md:px-6 bg-black/50 backdrop-blur-md">
+                <div class="font-mono text-cyan text-xs sm:text-sm tracking-widest">SYS_CART // <span class="text-white">PAGO</span></div>
+                <button id="close-cart" aria-label="Cerrar carrito"
+                    class="w-10 h-10 flex items-center justify-center text-gray-400 hover:text-neon transition-colors font-mono text-2xl cursor-pointer">&times;</button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-4 md:p-6 space-y-4">
+            </div>
+            <div class="border-t border-gray-800 p-4 md:p-6 bg-black/95 backdrop-blur-md">
+                <div class="flex justify-between font-mono text-sm text-gray-400 mb-2">
+                    <span>SUBTOTAL</span>
+                    <span id="cart-total" class="text-white">$0.00 USD</span>
+                </div>
+                <div class="flex justify-between font-mono text-xs text-gray-500 mb-5 pb-4 border-b border-gray-800/50">
+                    <span>ENVÍO MUNDIAL</span>
+                    <span>CALCULADO EN CHECKOUT</span>
+                </div>
+                <button
+                    class="w-full btn-tech py-3.5 md:py-4 font-mono text-xs sm:text-sm uppercase tracking-widest font-bold bg-white text-black hover:text-cyan border-none flex justify-center items-center gap-2">
+                    INICIAR CHECKOUT SECURE <span class="text-lg">-></span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Auth Modal -->
+        <div id="auth-overlay" class="fixed inset-0 bg-black/90 backdrop-blur-xl flex items-center justify-center p-4">
+            <div class="glass-panel w-full max-w-md p-6 sm:p-8 relative overflow-hidden border-gray-800">
+                <div class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-cyan m-3 sm:m-4"></div>
+                <div class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-cyan m-3 sm:m-4"></div>
+                <div class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-cyan m-3 sm:m-4"></div>
+                <div class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-cyan m-3 sm:m-4"></div>
+                <button id="close-auth" aria-label="Cerrar autenticación"
+                    class="absolute top-3 right-3 w-10 h-10 flex items-center justify-center text-gray-400 hover:text-neon transition-colors font-mono text-2xl z-20 cursor-pointer">&times;</button>
+
+                <div class="text-center mb-6 mt-4 relative z-10">
+                    <h2 id="auth-modal-title" class="text-xl sm:text-2xl font-bold uppercase tracking-widest text-white">
+                        AUTENTICACIÓN CLIENTE</h2>
+                    <div id="auth-terminal-output" class="font-mono text-[10px] text-cyan mt-2 h-4 overflow-hidden">
+                        WAITING FOR CREDENTIALS...
+                    </div>
+                </div>
+
+                <form id="auth-form" class="space-y-4 relative z-10 font-mono">
+                    <div class="relative group">
+                        <label
+                            class="text-[10px] text-gray-500 uppercase tracking-widest mb-1 block group-focus-within:text-cyan transition-colors">CORREO
+                            ELECTRÓNICO</label>
+                        <input id="auth-email-input" type="email" class="terminal-input"
+                            placeholder="operativo@domain.com" maxlength="120" required autocomplete="off">
+                    </div>
+                    <div class="relative group">
+                        <label
+                            class="text-[10px] text-gray-500 uppercase tracking-widest mb-1 block group-focus-within:text-cyan transition-colors">CONTRASEÑA</label>
+                        <input id="auth-pass-input" type="password" class="terminal-input" placeholder="••••••••••••"
+                            maxlength="128" required autocomplete="off">
+                    </div>
+
+                    <button type="submit" id="auth-submit-btn"
+                        class="w-full btn-tech py-3 font-mono text-xs sm:text-sm uppercase tracking-widest mt-4">
+                        [ INICIAR SESIÓN ]
+                    </button>
+                </form>
+
+                <div
+                    class="mt-6 text-center font-mono text-xs text-gray-400 relative z-10 border-t border-gray-800 pt-4">
+                    <span id="auth-toggle-text">¿No tienes cuenta en la red?</span>
+                    <button id="auth-mode-toggle" class="text-cyan underline ml-2 hover:text-white">Registrarse</button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="border-t border-gray-800 bg-black/80 backdrop-blur-md py-8 mt-12">
+            <div
+                class="max-w-[1440px] mx-auto px-4 md:px-6 flex flex-col md:flex-row justify-between items-center gap-3 font-mono text-xs text-gray-600 text-center md:text-left">
+                <div>© 2026 FRANCYBER // YORU DISTRICT TECHWEAR SPA. ALL RIGHTS RESERVED.</div>
+                <div class="flex gap-4">
+                    <a href="#" class="hover:text-white" data-route="view-contact">CONTACT_PROTOCOL</a>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- JS Principal -->
+    <script type="module" src="src/js/main.js"></script>
+
+    <!-- SYSTEM MODAL: TACTICAL INSPECTION -->
+    <div id="sys-modal-product" class="glass-overlay hidden" aria-hidden="true">
+        <div class="modal-grid-core">
+            <button id="modal-btn-close" class="cyber-btn-close" aria-label="Cerrar inspección">✕ CERRAR</button>
+            <div class="modal-visual-node">
+                <img id="modal-img" src="" alt="Artifact Visual Data">
+            </div>
+            <div class="modal-data-node">
+                <div class="sys-badge">ID: <span id="modal-sku"></span></div>
+                <h2 id="modal-title" class="neon-text"></h2>
+                <div class="modal-specs">
+                    <p class="data-label">CATEGORÍA // <span id="modal-category" class="data-value"></span></p>
+                    <p class="data-label">VALOR DE INTERCAMBIO // <span id="modal-price"
+                            class="data-value cian-text"></span></p>
+                </div>
+                <div class="modal-desc-block">
+                    <p id="modal-desc"></p>
+                </div>
+                <button id="modal-btn-add" class="cyber-btn primary">AÑADIR AL INVENTARIO -></button>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
