@@ -20,7 +20,7 @@ Plataforma de comercio electrónico *Single Page Application* (SPA) especializad
 
 | Vista Principal (WebGL 3D & Hero) | Catálogo Dinámico & Filtros | Panel Admin (RBAC) |
 | :---: | :---: | :---: |
-| *(Arrastra aquí captura 1)* | *(Arrastra aquí captura 2)* | *(Arrastra aquí captura 3)* |
+| ![Hero](images/hero.png) | ![Catálogo](images/catalogo.png) | ![Admin](images/admin.png) |
 
 ---
 
